@@ -1,12 +1,12 @@
 
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect,test } from "bun:test";
 import { createUserSchema, loginUserSchema } from "./user.schema";
 
 describe("User Schema Unit Tests", () => {
 
   describe("createUserSchema", () => {
 
-    it("should accept valid registration data", () => {
+    test("should accept valid registration data", () => {
       const payload = {
         name: "user",
         email: "user@example.com",
@@ -18,7 +18,7 @@ describe("User Schema Unit Tests", () => {
       expect(result.success).toBe(true);
     });
 
-    it("should reject invalid email", () => {
+    test("should reject invalid email", () => {
       const payload = {
         name: "user",
         email: "invalid-email",
@@ -30,7 +30,7 @@ describe("User Schema Unit Tests", () => {
       expect(result.success).toBe(false);
     });
 
-    it("should reject password shorter than 6 characters", () => {
+    test("should reject password shorter than 6 characters", () => {
       const payload = {
         name: "user",
         email: "user@example.com",
@@ -42,7 +42,7 @@ describe("User Schema Unit Tests", () => {
       expect(result.success).toBe(false);
     });
 
-    it("should not allow client to assign ADMIN role", () => {
+    test("should not allow client to assign ADMIN role", () => {
       const payload = {
         name: "user",
         email: "user@example.com",
@@ -63,7 +63,7 @@ describe("User Schema Unit Tests", () => {
 
   describe("loginUserSchema", () => {
 
-    it("should accept valid login data", () => {
+    test("should accept valid login data", () => {
       const payload = {
         email: "user@example.com",
         password: "password123",
@@ -74,7 +74,7 @@ describe("User Schema Unit Tests", () => {
       expect(result.success).toBe(true);
     });
 
-    it("should reject invalid login email", () => {
+    test("should reject invalid login email", () => {
       const payload = {
         email: "invalid-email",
         password: "password123",

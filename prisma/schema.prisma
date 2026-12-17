@@ -55,8 +55,9 @@ model User {
 
 model Category {
   id          Int     @id @default(autoincrement()) @map("id")
-  name        String  @unique @map("name")
+  name        String  @map("name") @db.VarChar(100)
   description String? @map("description")
+  imageFilename String? @map("image_filename")
   isActive    Boolean @default(true) @map("is_active")
 
   createdAt DateTime  @default(now()) @map("created_at")
@@ -80,10 +81,11 @@ model Category {
 
 model Product {
   id         Int     @id @default(autoincrement()) @map("id")
-  name       String  @map("name")
-  sku        String? @unique @map("sku")
+  name       String  @map("name") @db.VarChar(150)
+  sku        String? @unique @map("sku") @db.VarChar(50)
   price      Decimal @map("price") @db.Decimal(18, 2)
   stock      Int     @map("stock")
+  imageFilename String? @map("image_filename")
   isActive   Boolean @default(true) @map("is_active")
   categoryId Int     @map("category_id")
 
