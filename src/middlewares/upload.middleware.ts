@@ -10,7 +10,6 @@ const upload = multer({
         files: MAX_FILES
     },
     fileFilter: (_req, file, callback) => {
-        console.log('file.mimetype', file.mimetype);
         if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
             return callback(
                 new AppError(`File type ${file.mimetype} is not allowed.`, StatusCodes.BAD_REQUEST, "Invalid file type"),

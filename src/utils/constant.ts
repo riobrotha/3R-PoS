@@ -6,6 +6,7 @@ export enum ROLES {
 
 //Upload file constants
 export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+export const MAX_FILE_SIZE_MB = MAX_FILE_SIZE / (1024 * 1024); // 7MB in MB
 export const MAX_FILES = 5;
 export const ALLOWED_MIME_TYPES = [
     "image/jpeg",
