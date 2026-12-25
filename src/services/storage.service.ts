@@ -1,6 +1,7 @@
 import {
     PutObjectCommand,
-    DeleteObjectCommand
+    DeleteObjectCommand,
+    HeadObjectCommand
 } from "@aws-sdk/client-s3";
 
 import { s3Client, bucketName, publicUrl } from "../lib/storage";
@@ -91,6 +92,30 @@ export const uploadFile = async (
 }
 
 export const deleteFile = async (fileName: string) => {
+
+    try {
+        await s3Client.send(
+            new HeadObjectCommand({
+                Bucket: bucketName,
+                Key: fileName
+            })
+        );
+    } catch (error: any) {
+        if (
+            error?.name === "NotFound" ||
+            error?.$metadata?.httpStatusCode === StatusCodes.NOT_FOUND
+        ) {
+            throw new AppError(
+                "File not Found",
+                StatusCodes.NOT_FOUND,
+                "The requested file does not exist in storage"
+            )
+        }
+
+        throw error
+    }
+
+
     await s3Client.send(
         new DeleteObjectCommand({
             Bucket: bucketName,

@@ -1,7 +1,7 @@
 import express from "express";
 import auth from "../../middlewares/auth.middleware";
 import uploadController from "./upload.controller";
-import { uploadFileSchema } from "./upload.schema";
+import { uploadFileSchema, deleteFileSchema, deleteFilesSchema } from "./upload.schema";
 import validateRequest from "../../middlewares/validateReq.middleware";
 import { ROLES } from "../../utils/constant";
 import { uploadMultipleFiles, uploadSingleFile } from "../../middlewares/upload.middleware";
@@ -32,6 +32,24 @@ router.post(
         validateRequest(uploadFileSchema)
     ],
     uploadController.uploadFiles
+)
+
+router.delete(
+    "/image",
+    [
+        ...adminMiddleware,
+        validateRequest(deleteFileSchema)
+    ],
+    uploadController.deleteFile
+)
+
+router.delete(
+    "/images",
+    [
+        ...adminMiddleware,
+        validateRequest(deleteFilesSchema)
+    ],
+    uploadController.deleteFiles
 )
 
 export default router;

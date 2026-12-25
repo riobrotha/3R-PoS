@@ -2,7 +2,7 @@ import { Response } from "express";
 import { asyncHandler } from "../../utils/asyncHandler";
 import { AuthenticatedRequest } from "../user/user.type";
 import uploadService from "./upload.service";
-import { UploadFolder } from "./upload.type";
+import { DeleteFile, DeleteFiles, UploadFolder } from "./upload.type";
 import response from "../../utils/response";
 
 export default {
@@ -33,6 +33,33 @@ export default {
                 result,
                 "Files uploaded successfully"
             );
+        }
+    ),
+
+    deleteFile: asyncHandler(
+        async(req: AuthenticatedRequest, res: Response) => {
+            const {fileName} = req.body as DeleteFile;
+            
+            const result = await uploadService.delete(fileName);
+
+            return response.success(
+                res,
+                result,
+                "File deleted successfully"
+            )
+        }
+    ),
+    deleteFiles: asyncHandler(
+        async(req: AuthenticatedRequest, res: Response) => {
+            const {fileNames} = req.body as DeleteFiles;
+
+            const result = await uploadService.deletes(fileNames);
+
+            return response.success(
+                res,
+                result,
+                "Files deleted successfully"
+            )
         }
     )
 }

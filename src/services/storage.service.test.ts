@@ -3,6 +3,7 @@ import { describe, expect, it, mock, beforeEach } from "bun:test";
 import {
     PutObjectCommand,
     DeleteObjectCommand,
+    HeadObjectCommand
 } from "@aws-sdk/client-s3";
 
 const send = mock(async (_command: any): Promise<any> => ({}));
@@ -206,7 +207,7 @@ describe("Storage Service Unit Test", () => {
     });
 
     describe("deleteFile", () => {
-        it("should delete file successfully", async () => {
+        it("should delete file successfully when file exists", async () => {
             // Arrange
             const fileName = "products/test-image.png";
 
@@ -214,17 +215,54 @@ describe("Storage Service Unit Test", () => {
             await deleteFile(fileName);
 
             // Assert
+            expect(send).toHaveBeenCalledTimes(2);
+
+            const headCommand = send.mock.calls[0][0];
+            const deleteCommand = send.mock.calls[1][0];
+
+            expect(headCommand).toBeInstanceOf(HeadObjectCommand);
+            expect(headCommand.input.Bucket).toBe("test-bucket");
+            expect(headCommand.input.Key).toBe(fileName);
+
+            expect(deleteCommand).toBeInstanceOf(DeleteObjectCommand);
+            expect(deleteCommand.input.Bucket).toBe("test-bucket");
+            expect(deleteCommand.input.Key).toBe(fileName);
+        });
+
+        it("should throw 404 when file does not exist", async () => {
+            // Arrange
+            send.mockRejectedValueOnce(
+                Object.assign(new Error("Not Found"), {
+                    name: "NotFound",
+                    $metadata: { httpStatusCode: 404 },
+                }),
+            );
+
+            // Act & Assert
+            await expect(
+                deleteFile("products/non-existent.png"),
+            ).rejects.toMatchObject({
+                statusCode: 404,
+            });
+
             expect(send).toHaveBeenCalledTimes(1);
+        });
 
-            const command = send.mock.calls[0][0];
+        it("should propagate error when HeadObject fails", async () => {
+            // Arrange
+            send.mockRejectedValueOnce(new Error("R2 head request failed"));
 
-            expect(command).toBeInstanceOf(DeleteObjectCommand);
-            expect(command.input.Bucket).toBe("test-bucket");
-            expect(command.input.Key).toBe(fileName);
+            // Act & Assert
+            await expect(
+                deleteFile("products/test-image.png"),
+            ).rejects.toThrow("R2 head request failed");
+
+            expect(send).toHaveBeenCalledTimes(1);
         });
 
         it("should propagate error when R2 delete fails", async () => {
             // Arrange
+            send.mockResolvedValueOnce({});
             send.mockRejectedValue(new Error("R2 delete failed"));
 
             // Act & Assert
@@ -232,7 +270,7 @@ describe("Storage Service Unit Test", () => {
                 deleteFile("products/test-image.png"),
             ).rejects.toThrow("R2 delete failed");
 
-            expect(send).toHaveBeenCalledTimes(1);
+            expect(send).toHaveBeenCalledTimes(2);
         });
     });
 });
